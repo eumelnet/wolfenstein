@@ -1,10 +1,14 @@
 # Wolfenstein 3D im Browser
 
-Die JavaScript-Engine liest die DOS-Vollversion direkt im Browser. Die AdLib-Musik wird über Nuked-OPL3 (WebAssembly) erzeugt. `WOLF3D.EXE`, `CONFIG.WL6` und DOS-Spielstände werden nicht benötigt. Neue Spielstände liegen im lokalen Speicher des Browsers, getrennt nach Adresse und Port.
+[Schnellstart](#lokal-starten) · [Steuerung](#steuerung) · [Cheats](CHEAT.md) · [Docker](#docker) · [Kubernetes](#kubernetes)
+
+Spiele alle sechs Episoden der DOS-Vollversion in Firefox oder Chromium. Die JavaScript-Engine lädt Karten, Grafiken und Sound direkt aus deinen WL6-Dateien. Nuked-OPL3 (WebAssembly) erzeugt die AdLib-Musik. Ein DOS-Emulator ist nicht erforderlich.
+
+**Du brauchst die acht [Spieldateien](#spieldateien) deiner eigenen Vollversion.** Sie sind weder im Repository noch im Docker-Image enthalten. Du kannst sie beim Start im Browser auswählen oder vom Webserver laden lassen.
 
 ## Lokal starten
 
-Python 3.12 oder neuer. Im Verzeichnis `WOLF-Web`:
+Starte im Projektverzeichnis den lokalen Webserver mit Python 3.12 oder neuer:
 
 ```bash
 python3 start.py
@@ -14,14 +18,26 @@ Beim ersten Start lädt der Build den festgelegten Quellstand von GitHub, prüft
 
 [http://127.0.0.1:8081/](http://127.0.0.1:8081/) öffnen, **Spiel starten** anklicken, Episode und Schwierigkeitsgrad auswählen. Über **Level wählen** ist ein direkter Einstieg möglich.
 
-Der Server sucht die folgenden Dateien in `../WOLF/` (änderbar mit `WOLF_DATA`):
+## Spieldateien
+
+Standardmäßig sucht der Server im Nachbarverzeichnis `../WOLF/` nach diesen Dateien. Unter Linux muss die Großschreibung stimmen:
 
 ```text
 AUDIOHED.WL6  AUDIOT.WL6   GAMEMAPS.WL6  MAPHEAD.WL6
 VGADICT.WL6   VGAGRAPH.WL6 VGAHEAD.WL6   VSWAP.WL6
 ```
 
-Wenn keine Daten auf dem Server liegen, lassen sich die acht Dateien gemeinsam im Browser auswählen. Diese Auswahl wird nicht hochgeladen und ist beim Neuladen erneut nötig.
+Liegt das Spiel in einem anderen Verzeichnis oder ist Port 8081 belegt, kannst du beide Werte beim Start ändern:
+
+```bash
+WOLF_DATA="$HOME/Spiele/WOLF" PORT=8082 python3 start.py
+```
+
+Öffne in diesem Beispiel [http://127.0.0.1:8082/](http://127.0.0.1:8082/). Wenn der Server die Dateien nicht findet, wähle alle acht gemeinsam im Browser aus. Die Dateien bleiben auf deinem Gerät. Nach dem Neuladen musst du sie erneut auswählen.
+
+## Steuerung
+
+Auf einem Touchscreen kannst du die eingeblendeten Tasten verwenden. Über **Vollbild** vergrößerst du die Spielansicht.
 
 | Taste | Aktion |
 | --- | --- |
@@ -34,6 +50,16 @@ Wenn keine Daten auf dem Server liegen, lassen sich die acht Dateien gemeinsam i
 | 1–4 | Waffe wählen |
 | P | Pause |
 
+## Spielstände
+
+Während des Spiels öffnest du **Optionen → Save Game** zum Speichern und **Optionen → Load Game** zum Laden. Spielstände bleiben im jeweiligen Browserprofil und sind an Protokoll, Hostname und Port gebunden. Wenn ein Spielstand fehlt, prüfe zuerst, ob du dieselbe Adresse wie beim Speichern geöffnet hast. Beim Löschen der Website-Daten gehen die Spielstände verloren.
+
+Die Browserfassung verwendet weder `WOLF3D.EXE` noch `CONFIG.WL6` oder die alten DOS-Spielstände `SAVEGAM*.WL6`.
+
+## Cheats
+
+Unter **Optionen → Cheats** findest du fünf Spielhilfen. [CHEAT.md](CHEAT.md) erklärt ihre Wirkung und die Levelauswahl.
+
 ## Docker
 
 ```bash
@@ -45,7 +71,7 @@ Das Image enthält keine Spieldaten. Für automatisches Laden ein Verzeichnis mi
 
 ## Kubernetes
 
-Das Manifest setzt den vorhandenen Namespace `spiele`, die StorageClass `local-path` und ein für den Cluster lesbares Image voraus. Bei einem anderen Image-Namen den Tag in `k8s/deployment.yaml` anpassen.
+Das [Manifest](k8s/deployment.yaml) erstellt das Deployment `wolf-web`, einen ClusterIP-Service und den PVC `wolf-data`. Es setzt den Namespace `spiele` und die StorageClass `local-path` voraus. Für die folgenden Befehle brauchst du das oben gebaute Image und Schreibzugriff auf die Registry. Bei einem anderen Image-Namen den Tag im Manifest anpassen.
 
 ```bash
 docker push ghcr.io/eumelnet/wolf:v1.0.0
