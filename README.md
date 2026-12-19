@@ -63,18 +63,18 @@ Unter **Optionen → Cheats** findest du fünf Spielhilfen. [CHEAT.md](CHEAT.md)
 ## Docker
 
 ```bash
-docker build -t ghcr.io/eumelnet/wolf:v1.0.0 .
-docker run --rm -p 127.0.0.1:8081:8080 ghcr.io/eumelnet/wolf:v1.0.0
+docker run --rm -p 127.0.0.1:8081:8080 ghcr.io/eumelnet/wolfenstein:v1.0.0
 ```
 
 Das Image enthält keine Spieldaten. Für automatisches Laden ein Verzeichnis mit ausschließlich den acht Dateien über `-v /pfad/zu/wl6:/usr/share/nginx/html/data:ro` einbinden. Der Webserver liefert alle Dateien dieses Verzeichnisses aus.
 
+Der [GitHub-Actions-Workflow](.github/workflows/docker.yml) veröffentlicht Pushes auf `main` als `ghcr.io/eumelnet/wolfenstein:latest` und Git-Tags wie `v1.0.0` unter dem entsprechenden Image-Tag. Pull Requests und manuelle Starts prüfen nur den Build. Lokal kannst du das Image mit `docker build -t wolfenstein:local .` bauen.
+
 ## Kubernetes
 
-Das [Manifest](k8s/deployment.yaml) erstellt das Deployment `wolf-web`, einen ClusterIP-Service und den PVC `wolf-data`. Es setzt den Namespace `spiele` und die StorageClass `local-path` voraus. Für die folgenden Befehle brauchst du das oben gebaute Image und Schreibzugriff auf die Registry. Bei einem anderen Image-Namen den Tag im Manifest anpassen.
+Das [Manifest](k8s/deployment.yaml) erstellt das Deployment `wolf-web`, einen ClusterIP-Service und den PVC `wolf-data`. Es setzt den Namespace `spiele`, die StorageClass `local-path` und Lesezugriff des Clusters auf das veröffentlichte Image voraus.
 
 ```bash
-docker push ghcr.io/eumelnet/wolf:v1.0.0
 kubectl apply -f k8s/deployment.yaml
 kubectl -n spiele rollout status deployment/wolf-web
 kubectl -n spiele port-forward svc/wolf-web 8081:80
