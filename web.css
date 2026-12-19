@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#bootSplash #bootMsg { display:block; white-space:normal; line-height:1.5; max-width:38rem; }
+#bootMsg input { max-width:100%; color:inherit; font:inherit; }
+#bootMsg input::file-selector-button { padding:.75rem; cursor:pointer; }
+@media (pointer:fine) and (min-width:720px) {
+  body[data-skin="dos"] #shell { display:block; width:min(100vw,132vh,1300px); max-width:none; margin:auto; padding:12px; }
+  body[data-skin="dos"] #controls { display:none; }
+  body[data-skin="dos"] #stage { width:100%; aspect-ratio:2; height:auto; }
+  body[data-skin="dos"] #utility { display:flex; gap:10px; justify-content:center; }
+  body[data-skin="dos"] #utility button { min-width:100px; }
+  body[data-skin="dos"] .foot { display:block; text-align:center; }
+}
