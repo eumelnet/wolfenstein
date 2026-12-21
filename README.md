@@ -70,17 +70,18 @@ Das Image enthält keine Spieldaten. Für automatisches Laden ein Verzeichnis mi
 
 Der [GitHub-Actions-Workflow](.github/workflows/docker.yml) veröffentlicht Pushes auf `main` als `ghcr.io/eumelnet/wolfenstein:latest` und Git-Tags wie `v1.0.1` unter dem entsprechenden Image-Tag. Pull Requests und manuelle Starts prüfen nur den Build. Lokal kannst du das Image mit `docker build -t wolfenstein:local .` bauen.
 
-## Kubernetes
+## Kubernetes mit Helm
 
-Das [Manifest](k8s/deployment.yaml) erstellt das Deployment `wolf-web`, einen ClusterIP-Service und den PVC `wolf-data`. Es setzt den Namespace `spiele`, die StorageClass `local-path` und Lesezugriff des Clusters auf das veröffentlichte Image voraus.
+**Zusätzlich zum Image erforderlich:** alle acht `*.WL6`-Dateien. Für den automatischen Start auf `https://wolf.b.eumel.de` liest ein Init-Container die Originaldaten aus dem privaten Repository [spiele-data](https://github.com/eumelnet/spiele-data). Er prüft SHA-256, ergänzt fehlende Dateien im PVC `wolf-data` und bricht bei abweichenden Dateien ab. Der Webserver hat nur Lesezugriff auf die Daten.
 
-```bash
-kubectl apply -f k8s/deployment.yaml
+Im Checkout von `spiele-data` einmal pro Cluster [Namespace und Secret einrichten](https://github.com/eumelnet/spiele-data#neuer-cluster). Dann im selben Checkout:
+
+```sh
+sh deploy.sh wolf
 kubectl -n spiele rollout status deployment/wolf-web
-kubectl -n spiele port-forward svc/wolf-web 8081:80
 ```
 
-Der Service ist clusterintern. Der eigene PVC `wolf-data` kann für die Dateiauswahl im Browser leer bleiben. Zum automatischen Laden mit einem temporären Schreib-Pod die acht genannten Dateien in das Stammverzeichnis des PVC kopieren. Bei externem Zugriff auch `/data/` durch die Anmeldung schützen.
+Das Skript verwendet `webapp` 0.2.0 mit `common.yaml` und `helm/wolf.yaml`. Es setzt `local-path`, nginx-Ingress, OAuth und den ClusterIssuer `letsencrypt` voraus. Das [bisherige Manifest](k8s/deployment.yaml) bleibt als Alternative für manuell befüllte PVCs. Nicht parallel zum Helm-Release anwenden.
 
 ## Quellen und Lizenzen
 
